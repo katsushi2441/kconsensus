@@ -35,3 +35,21 @@ systemctl --user start kconsensus       # 127.0.0.1:18379
 ```
 
 論点の生成は Ollama `gemma4:12b-it-qat`（0.3 直叩き・`think:false` 必須）。
+
+## AI の窓口（MCP）
+
+`kconsensus_mcp.py`（stdio・読むだけ）で、Claude Code・Claude Desktop・Codex など MCP に対応した AI から、画面と同じ集計を読めます。
+
+| 道具 | 返すもの |
+|---|---|
+| `consensus_topics` | 論点（テーマ）の一覧と、設問の数・人が押した票の数 |
+| `consensus_result` | 人が押した票の集計：意見グループの数、合意点（どのグループからも賛成が高い設問）・対立点、設問ごとの賛成率 |
+| `consensus_reading` | 自由記述から AI が読み取った賛否の集計（推定・人の票とは別・精度と、もとの記述の例つき） |
+
+```bash
+claude mcp add kconsensus -- python3 /path/to/kconsensus/kconsensus_mcp.py
+```
+
+- 集計は `app/main.py` の画面と同じ関数を呼ぶので、数字は画面と同じです。票が足りないときは数字を出さず理由を返します。
+- 書き込みません（票を入れる口・論点を立てる口・取り込む口は無い）。投票者の識別子と、反応を書いた人の名前は返しません。
+- FastAPI と numpy が入った python で動かします。別のデータベースを読むときは `-e KCONSENSUS_DB=/path/to/kconsensus.sqlite`。
